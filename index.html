@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Portal</title>
+<style>
+  :root{
+    --bg: #f2f4f7;
+    --card: #ffffff;
+    --ink: #16202a;
+    --sub: #5b6b7a;
+    --line: #e2e6ea;
+    --blue: #2b8ce8;
+    --blue-dark: #1f6fbf;
+    --danger: #e5533d;
+    --good: #1fa36b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height:100vh;
+  }
+
+  /* ---------- AUTH SCREEN ---------- */
+  .auth-wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .auth-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:36px 32px;
+    width:100%;
+    max-width:380px;
+    box-shadow:0 10px 30px rgba(20,30,45,0.06);
+  }
+  .auth-card h1{
+    font-size:22px;
+    margin:0 0 4px;
+  }
+  .auth-card p.sub{
+    margin:0 0 24px;
+    color:var(--sub);
+    font-size:14px;
+  }
+  .tabs{
+    display:flex;
+    background:var(--bg);
+    border-radius:10px;
+    padding:4px;
+    margin-bottom:22px;
+  }
+  .tabs button{
+    flex:1;
+    border:none;
+    background:transparent;
+    padding:8px 0;
+    font-size:14px;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+    color:var(--sub);
+    transition: all .15s ease;
+  }
+  .tabs button.active{
+    background:var(--card);
+    color:var(--ink);
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin:14px 0 6px;
+    color:var(--ink);
+  }
+  input[type=text], input[type=password], input[type=number], input[type=email]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+    background:#fafbfc;
+    transition:border-color .15s ease;
+  }
+  input:focus{
+    border-color:var(--blue);
+    background:#fff;
+  }
+  input.error{
+    border-color: var(--danger);
+  }
+  .field-error{
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 5px;
+    display:none;
+  }
+  .field-error.show{ display:block; }
+
+  .btn{
+    width:100%;
+    border:none;
+    padding:11px 0;
+    border-radius:8px;
+    background:var(--blue);
+    color:#fff;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:20px;
+    transition: background .15s ease, transform .05s ease;
+  }
+  .btn:hover{ background:var(--blue-dark); }
+  .btn:active{ transform: scale(0.99); }
+  .btn.secondary{
+    background:transparent;
+    color:var(--blue);
+    border:1px solid var(--blue);
+  }
+  .btn.secondary:hover{ background:#eaf3fd; }
+  .msg{
+    margin-top:12px;
+    font-size:13px;
+    border-radius:8px;
+    padding:8px 10px;
+    display:none;
+  }
+  .msg.error{ background:#fdecea; color:var(--danger); display:block; }
+  .msg.success{ background:#e8f7ef; color:var(--good); display:block; }
+
+  /* ---------- DASHBOARD SCREEN ---------- */
+  .dash-wrap{
+    display:none;
+    min-height:100vh;
+  }
+  .topbar{
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    padding:16px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .topbar .brand{
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:.2px;
+  }
+  .topbar .brand span{ color:var(--blue); }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap:24px;
+    padding:28px 32px 40px;
+  }
+  @media (max-width: 900px){
+    .grid{ grid-template-columns: 1fr; }
+  }
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 24px;
+    box-shadow:0 6px 18px rgba(20,30,45,0.05);
+    display:flex;
+    flex-direction:column;
+  }
+  .panel h2{
+    font-size:16px;
+    margin:0 0 14px;
+  }
+  .welcome{
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:16px;
+  }
+  .welcome .name{ color: var(--blue); }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    color:var(--sub);
+    padding:8px 0;
+    border-top:1px dashed var(--line);
+  }
+  .stat-row:first-of-type{ border-top:none; }
+  .stat-row b{ color:var(--ink); }
+  .panel .btn{ margin-top:auto; }
+  .panel .btn.top-margin{ margin-top:14px; }
+  .field-note{
+    font-size:12px;
+    color:var(--sub);
+    margin-top:4px;
+  }
+  .result-box{
+    margin-top:16px;
+    padding:12px 14px;
+    border-radius:10px;
+    background:#f5f9fe;
+    border:1px solid #d9e9fb;
+    font-size:13px;
+    display:none;
+  }
+  .result-box.show{ display:block; }
+  .result-box .big{
+    font-size:20px;
+    font-weight:700;
+    color:var(--blue-dark);
+    margin-top:2px;
+  }
+  .grade-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .grade-item{
+    display:flex;
+    gap:8px;
+  }
+  .grade-item input{ flex:1; }
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-card">
+    <div class="tabs">
+      <button id="tabSignup" class="active" onclick="switchTab('signup')">Sign Up</button>
+      <button id="tabLogin" onclick="switchTab('login')">Log In</button>
+    </div>
+
+    <!-- Signup form -->
+    <div id="signupForm">
+      <h1>Create your account</h1>
+      <p class="sub">Sign up to access your dashboard.</p>
+
+      <label for="suUser">Username</label>
+      <input type="text" id="suUser" placeholder="e.g. oungekthean">
+      <div class="field-error" id="suUserError"></div>
+
+      <label for="suEmail">Email</label>
+      <input type="email" id="suEmail" placeholder="you@example.com">
+      <div class="field-error" id="suEmailError"></div>
+
+      <label for="suPass">Password</label>
+      <input type="password" id="suPass" placeholder="Create a password">
+      <div class="field-error" id="suPassError"></div>
+
+      <label for="suPass2">Confirm password</label>
+      <input type="password" id="suPass2" placeholder="Re-enter password">
+      <div class="field-error" id="suPass2Error"></div>
+
+      <button class="btn" onclick="doSignup()">Create account</button>
+      <div class="msg" id="suMsg"></div>
+    </div>
+
+    <!-- Login form -->
+    <div id="loginForm" style="display:none;">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to open your dashboard.</p>
+      <label for="liUser">Username</label>
+      <input type="text" id="liUser" placeholder="Your username">
+      <label for="liPass">Password</label>
+      <input type="password" id="liPass" placeholder="Your password">
+      <button class="btn" onclick="doLogin()">Log in</button>
+      <div class="msg" id="liMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD SCREEN ============ -->
+<div class="dash-wrap" id="dashWrap">
+  <div class="topbar">
+    <div class="brand">User <span>Dashboard</span></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Dashboard panel -->
+    <div class="panel">
+      <h2>Dashboard</h2>
+      <div class="welcome">Welcome <span class="name" id="welcomeName">user</span></div>
+      <div class="stat-row"><span>Email</span><b id="statEmail">—</b></div>
+      <div class="stat-row"><span>Signed up</span><b id="statSignedUp">—</b></div>
+      <div class="stat-row"><span>Last EDC bill</span><b id="statLastEdc">—</b></div>
+      <div class="stat-row"><span>Last grade avg</span><b id="statLastGrade">—</b></div>
+      <button class="btn" style="background:var(--danger)" onclick="doLogout()">Logout</button>
+    </div>
+
+    <!-- EDC Calculator panel -->
+    <div class="panel">
+      <h2>EDC Calculator</h2>
+      <label for="oldKw">Old Kw</label>
+      <input type="number" id="oldKw" placeholder="Old Kw reading">
+      <label for="newKw">New Kw</label>
+      <input type="number" id="newKw" placeholder="New Kw reading">
+      <label for="rateKw">Rate per Kw ($)</label>
+      <input type="number" id="rateKw" placeholder="e.g. 0.25" value="0.25" step="0.01">
+      <div class="field-note">Payment = (New Kw − Old Kw) × Rate</div>
+      <button class="btn top-margin" onclick="calcEdc()">Calculate</button>
+      <div class="result-box" id="edcResult">
+        <div>Units used: <b id="edcUnits">0</b> Kw</div>
+        <div>Amount to pay</div>
+        <div class="big" id="edcPay">$0.00</div>
+      </div>
+    </div>
+
+    <!-- Grade Calculator panel -->
+    <div class="panel">
+      <h2>Grade Calculator</h2>
+      <div class="grade-list">
+        <div class="grade-item">
+          <input type="text" value="Subject 1" id="subj1">
+          <input type="number" placeholder="Score (0-100)" id="score1">
+        </div>
+        <div class="grade-item">
+          <input type="text" value="Subject 2" id="subj2">
+          <input type="number" placeholder="Score (0-100)" id="score2">
+        </div>
+        <div class="grade-item">
+          <input type="text" value="Subject 3" id="subj3">
+          <input type="number" placeholder="Score (0-100)" id="score3">
+        </div>
+      </div>
+      <button class="btn top-margin" onclick="calcGrade()">Calculate</button>
+      <div class="result-box" id="gradeResult">
+        <div>Average score</div>
+        <div class="big" id="gradeAvg">0</div>
+        <div>Letter grade: <b id="gradeLetter">—</b></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // In-memory user store (session only)
+  const users = {};
+  let currentUser = null;
+
+  function switchTab(tab){
+    const su = document.getElementById('signupForm');
+    const li = document.getElementById('loginForm');
+    document.getElementById('tabSignup').classList.toggle('active', tab==='signup');
+    document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+    su.style.display = tab==='signup' ? 'block' : 'none';
+    li.style.display = tab==='login' ? 'block' : 'none';
+  }
+
+  function showMsg(id, text, type){
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  function setFieldError(inputId, errorId, message){
+    document.getElementById(inputId).classList.add('error');
+    const el = document.getElementById(errorId);
+    el.textContent = message;
+    el.classList.add('show');
+  }
+
+  function clearFieldError(inputId, errorId){
+    document.getElementById(inputId).classList.remove('error');
+    const el = document.getElementById(errorId);
+    el.textContent = '';
+    el.classList.remove('show');
+  }
+
+  function isValidEmail(value){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function doSignup(){
+    const user = document.getElementById('suUser').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const pass = document.getElementById('suPass').value;
+    const pass2 = document.getElementById('suPass2').value;
+
+    document.getElementById('suMsg').className = 'msg';
+    let valid = true;
+
+    if(user.length < 3){
+      setFieldError('suUser', 'suUserError', 'Username must be at least 3 characters.');
+      valid = false;
+    } else if(users[user]){
+      setFieldError('suUser', 'suUserError', 'That username is already taken.');
+      valid = false;
+    } else {
+      clearFieldError('suUser', 'suUserError');
+    }
+
+    if(!isValidEmail(email)){
+      setFieldError('suEmail', 'suEmailError', 'Please enter a valid email address.');
+      valid = false;
+    } else {
+      clearFieldError('suEmail', 'suEmailError');
+    }
+
+    if(pass.length < 6){
+      setFieldError('suPass', 'suPassError', 'Password must be at least 6 characters.');
+      valid = false;
+    } else {
+      clearFieldError('suPass', 'suPassError');
+    }
+
+    if(pass2 !== pass || pass2.length === 0){
+      setFieldError('suPass2', 'suPass2Error', 'Passwords do not match.');
+      valid = false;
+    } else {
+      clearFieldError('suPass2', 'suPass2Error');
+    }
+
+    if(!valid) return;
+
+    users[user] = {
+      email: email,
+      password: pass,
+      signedUpAt: new Date().toLocaleDateString(),
+      lastEdc: null,
+      lastGrade: null
+    };
+
+    showMsg('suMsg', 'Account created! You can log in now.', 'success');
+    document.getElementById('suUser').value = '';
+    document.getElementById('suEmail').value = '';
+    document.getElementById('suPass').value = '';
+    document.getElementById('suPass2').value = '';
+    setTimeout(()=> switchTab('login'), 700);
+  }
+
+  function doLogin(){
+    const user = document.getElementById('liUser').value.trim();
+    const pass = document.getElementById('liPass').value;
+
+    if(!users[user]){
+      showMsg('liMsg', 'No account found for that username.', 'error');
+      return;
+    }
+    if(users[user].password !== pass){
+      showMsg('liMsg', 'Incorrect password.', 'error');
+      return;
+    }
+    currentUser = user;
+    openDashboard();
+  }
+
+  function openDashboard(){
+    document.getElementById('authWrap').style.display = 'none';
+    document.getElementById('dashWrap').style.display = 'block';
+    document.getElementById('welcomeName').textContent = currentUser;
+    const u = users[currentUser];
+    document.getElementById('statEmail').textContent = u.email || '—';
+    document.getElementById('statSignedUp').textContent = u.signedUpAt;
+    document.getElementById('statLastEdc').textContent = u.lastEdc || '—';
+    document.getElementById('statLastGrade').textContent = u.lastGrade || '—';
+    // reset calculators
+    document.getElementById('edcResult').classList.remove('show');
+    document.getElementById('gradeResult').classList.remove('show');
+  }
+
+  function doLogout(){
+    currentUser = null;
+    document.getElementById('dashWrap').style.display = 'none';
+    document.getElementById('authWrap').style.display = 'flex';
+    document.getElementById('liUser').value = '';
+    document.getElementById('liPass').value = '';
+    document.getElementById('liMsg').className = 'msg';
+    switchTab('login');
+  }
+
+  function calcEdc(){
+    const oldKw = parseFloat(document.getElementById('oldKw').value);
+    const newKw = parseFloat(document.getElementById('newKw').value);
+    const rate = parseFloat(document.getElementById('rateKw').value);
+
+    if(isNaN(oldKw) || isNaN(newKw) || isNaN(rate)){
+      alert('Please fill in Old Kw, New Kw, and Rate.');
+      return;
+    }
+    if(newKw < oldKw){
+      alert('New Kw should not be less than Old Kw.');
+      return;
+    }
+    const units = newKw - oldKw;
+    const payment = units * rate;
+    document.getElementById('edcUnits').textContent = units.toFixed(2);
+    document.getElementById('edcPay').textContent = '$' + payment.toFixed(2);
+    document.getElementById('edcResult').classList.add('show');
+
+    if(currentUser){
+      users[currentUser].lastEdc = '$' + payment.toFixed(2);
+      document.getElementById('statLastEdc').textContent = users[currentUser].lastEdc;
+    }
+  }
+
+  function letterGrade(avg){
+    if(avg >= 90) return 'A';
+    if(avg >= 80) return 'B';
+    if(avg >= 70) return 'C';
+    if(avg >= 60) return 'D';
+    return 'F';
+  }
+
+  function calcGrade(){
+    const scores = [1,2,3].map(i => parseFloat(document.getElementById('score'+i).value));
+    if(scores.some(s => isNaN(s))){
+      alert('Please enter all three scores.');
+      return;
+    }
+    const avg = scores.reduce((a,b)=>a+b,0) / scores.length;
+    document.getElementById('gradeAvg').textContent = avg.toFixed(1);
+    document.getElementById('gradeLetter').textContent = letterGrade(avg);
+    document.getElementById('gradeResult').classList.add('show');
+
+    if(currentUser){
+      users[currentUser].lastGrade = avg.toFixed(1) + ' (' + letterGrade(avg) + ')';
+      document.getElementById('statLastGrade').textContent = users[currentUser].lastGrade;
+    }
+  }
+</script>
+
+</body>
+</html>
